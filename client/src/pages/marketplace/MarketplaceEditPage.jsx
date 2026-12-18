@@ -27,6 +27,7 @@ import { Button } from '../../components/common/Button';
 import { Alert } from '../../components/common/Alert';
 import { Spinner } from '../../components/common/Spinner';
 import { CustomDropdown } from '../../components/common/CustomDropdown';
+import { getCategoryDefaultImage } from '../../utils';
 
 const CATEGORY_OPTIONS = [
   { id: 'Textbooks', label: 'Textbooks', icon: BookOpen },
@@ -245,6 +246,9 @@ export const MarketplaceEditPage = () => {
     setApiError('');
 
     try {
+      const finalImages =
+        images.length > 0 ? images : [getCategoryDefaultImage(formData.category)];
+
       const payload = {
         title: formData.title.trim(),
         category: formData.category,
@@ -253,7 +257,7 @@ export const MarketplaceEditPage = () => {
         location: formData.location.trim(),
         description: formData.description.trim(),
         status: formData.status,
-        images,
+        images: finalImages,
       };
 
       await productService.updateProduct(id, payload);
@@ -560,97 +564,147 @@ export const MarketplaceEditPage = () => {
           {/* Photos */}
           <div style={{ marginBottom: '2rem' }}>
             <h2 style={{ fontSize: '1.1rem', fontWeight: '700', marginBottom: '0.5rem', color: 'var(--text-primary)' }}>
-              3. Photos
+              3. Item Photo
             </h2>
-            <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '0.75rem' }}>
-              <input
-                type="url"
-                placeholder="https://example.com/photo.jpg"
-                value={imageUrlInput}
-                onChange={(e) => {
-                  setImageUrlInput(e.target.value);
-                  if (imageError) setImageError('');
-                }}
-                className={`form-input ${imageError ? 'is-invalid' : ''}`}
-                disabled={isSubmitting || images.length >= 6}
-              />
-              <Button
-                type="button"
-                variant="secondary"
-                onClick={handleAddImage}
-                disabled={!imageUrlInput.trim() || isSubmitting || images.length >= 6}
-                icon={<Plus size={16} />}
-              >
-                Add
-              </Button>
-            </div>
 
-            {imageError && (
-              <span className="form-error" style={{ display: 'block', marginBottom: '0.75rem' }}>
-                {imageError}
-              </span>
-            )}
-
-            {images.length > 0 && (
+            {/* Auto-Assigned Category Image Display */}
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '1.25rem',
+                padding: '1rem',
+                borderRadius: 'var(--radius-md)',
+                backgroundColor: 'var(--liquid-glass-bg)',
+                border: '1px solid var(--liquid-glass-border)',
+                marginBottom: '1rem',
+              }}
+            >
               <div
                 style={{
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(auto-fill, minmax(100px, 1fr))',
-                  gap: '0.75rem',
-                  marginTop: '1rem',
+                  width: '90px',
+                  height: '70px',
+                  borderRadius: 'var(--radius-sm)',
+                  overflow: 'hidden',
+                  flexShrink: 0,
+                  border: '1px solid var(--border-subtle)',
                 }}
               >
-                {images.map((img, idx) => (
+                <img
+                  src={getCategoryDefaultImage(formData.category)}
+                  alt={formData.category}
+                  style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                />
+              </div>
+              <div>
+                <span style={{ fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-primary)', display: 'block' }}>
+                  Auto-Assigned Category Image ({formData.category})
+                </span>
+                <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', margin: '0.25rem 0 0' }}>
+                  A generalized high-resolution photo for <strong>{formData.category}</strong> is automatically assigned.
+                </p>
+              </div>
+            </div>
+
+            {/* Optional Custom Images */}
+            <details style={{ fontSize: '0.8125rem', color: 'var(--text-secondary)' }}>
+              <summary style={{ cursor: 'pointer', fontWeight: '600', color: 'var(--accent-orange)' }}>
+                Add custom photo links instead? (Optional)
+              </summary>
+              <div style={{ marginTop: '0.75rem' }}>
+                <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '0.75rem' }}>
+                  <input
+                    type="url"
+                    placeholder="https://example.com/photo.jpg"
+                    value={imageUrlInput}
+                    onChange={(e) => {
+                      setImageUrlInput(e.target.value);
+                      if (imageError) setImageError('');
+                    }}
+                    className={`form-input ${imageError ? 'is-invalid' : ''}`}
+                    disabled={isSubmitting || images.length >= 6}
+                  />
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    onClick={handleAddImage}
+                    disabled={!imageUrlInput.trim() || isSubmitting || images.length >= 6}
+                    icon={<Plus size={16} />}
+                  >
+                    Add
+                  </Button>
+                </div>
+
+                {imageError && (
+                  <span className="form-error" style={{ display: 'block', marginBottom: '0.75rem' }}>
+                    {imageError}
+                  </span>
+                )}
+
+                {/* Added Images Thumbnail Grid */}
+                {images.length > 0 && (
                   <div
-                    key={idx}
                     style={{
-                      position: 'relative',
-                      paddingTop: '85%',
-                      borderRadius: 'var(--radius-sm)',
-                      overflow: 'hidden',
-                      border: '1px solid var(--border-subtle)',
-                      backgroundColor: 'var(--bg-card-subtle)',
+                      display: 'grid',
+                      gridTemplateColumns: 'repeat(auto-fill, minmax(100px, 1fr))',
+                      gap: '0.75rem',
+                      marginTop: '1rem',
                     }}
                   >
-                    <img
-                      src={img}
-                      alt={`Upload ${idx + 1}`}
-                      style={{
-                        position: 'absolute',
-                        top: 0,
-                        left: 0,
-                        width: '100%',
-                        height: '100%',
-                        objectFit: 'cover',
-                      }}
-                    />
-                    <button
-                      type="button"
-                      onClick={() => handleRemoveImage(idx)}
-                      style={{
-                        position: 'absolute',
-                        top: '4px',
-                        right: '4px',
-                        backgroundColor: 'rgba(0, 0, 0, 0.65)',
-                        color: '#fff',
-                        border: 'none',
-                        borderRadius: '50%',
-                        width: '22px',
-                        height: '22px',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        cursor: 'pointer',
-                      }}
-                      title="Remove image"
-                    >
-                      <Trash2 size={12} />
-                    </button>
+                    {images.map((img, idx) => (
+                      <div
+                        key={idx}
+                        style={{
+                          position: 'relative',
+                          paddingTop: '85%',
+                          borderRadius: 'var(--radius-sm)',
+                          overflow: 'hidden',
+                          border: '1px solid var(--border-subtle)',
+                          backgroundColor: 'var(--bg-card-subtle)',
+                        }}
+                      >
+                        <img
+                          src={img}
+                          alt={`Upload ${idx + 1}`}
+                          style={{
+                            position: 'absolute',
+                            top: 0,
+                            left: 0,
+                            width: '100%',
+                            height: '100%',
+                            objectFit: 'cover',
+                          }}
+                        />
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveImage(idx)}
+                          style={{
+                            position: 'absolute',
+                            top: '4px',
+                            right: '4px',
+                            backgroundColor: 'rgba(0, 0, 0, 0.65)',
+                            color: '#fff',
+                            border: 'none',
+                            borderRadius: '50%',
+                            width: '22px',
+                            height: '22px',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            cursor: 'pointer',
+                          }}
+                          title="Remove image"
+                        >
+                          <Trash2 size={12} />
+                        </button>
+                      </div>
+                    ))}
                   </div>
-                ))}
+                )}
               </div>
-            )}
+            </details>
           </div>
+
 
           {/* Form Actions */}
           <div

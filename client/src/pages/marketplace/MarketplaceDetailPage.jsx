@@ -25,6 +25,7 @@ import { Spinner } from '../../components/common/Spinner';
 import { ErrorState } from '../../components/common/ErrorState';
 import { EmptyState } from '../../components/common/EmptyState';
 import { WishlistButton } from '../../components/marketplace/WishlistButton';
+import { getCategoryDefaultImage } from '../../utils';
 
 export const MarketplaceDetailPage = () => {
   const { id } = useParams();
@@ -154,8 +155,12 @@ export const MarketplaceDetailPage = () => {
     );
   }
 
-  const images = Array.isArray(product.images) && product.images.length > 0 ? product.images : [];
-  const currentImage = images[activeImageIndex] || null;
+  const defaultCategoryImg = getCategoryDefaultImage(product.category);
+  const rawImages = Array.isArray(product.images) && product.images.length > 0 
+    ? product.images.filter((img) => typeof img === 'string' && img.trim().length > 0)
+    : [];
+  const images = rawImages.length > 0 ? rawImages : [defaultCategoryImg];
+  const currentImage = images[activeImageIndex] || defaultCategoryImg;
   const isSold = product.status === 'SOLD';
   const isArchived = product.status === 'ARCHIVED';
 
@@ -289,6 +294,9 @@ export const MarketplaceDetailPage = () => {
                 <img
                   src={currentImage}
                   alt={product.title}
+                  onError={(e) => {
+                    e.currentTarget.src = defaultCategoryImg;
+                  }}
                   style={{
                     position: 'absolute',
                     top: 0,
@@ -299,24 +307,18 @@ export const MarketplaceDetailPage = () => {
                   }}
                 />
               ) : (
-                <div
+                <img
+                  src={defaultCategoryImg}
+                  alt={product.title}
                   style={{
                     position: 'absolute',
                     top: 0,
                     left: 0,
                     width: '100%',
                     height: '100%',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    color: 'var(--text-muted)',
-                    gap: '0.5rem',
+                    objectFit: 'cover',
                   }}
-                >
-                  <ImageIcon size={48} strokeWidth={1.25} color="var(--accent-orange)" />
-                  <span style={{ fontSize: '0.875rem' }}>No photo available for this listing</span>
-                </div>
+                />
               )}
 
               {/* Floating Wishlist Button */}

@@ -11,7 +11,7 @@ client/.env
 secrets/
 *.pem
 *.key
-
+.related_document
 # Build & distribution outputs
 dist/
 client/dist/

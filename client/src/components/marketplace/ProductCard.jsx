@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import { MapPin, Image as ImageIcon } from 'lucide-react';
 import { Badge } from '../common/Badge';
 import { WishlistButton } from './WishlistButton';
+import { getProductDisplayImage, getCategoryDefaultImage } from '../../utils';
 
 export const ProductCard = ({ product }) => {
   if (!product) return null;
@@ -23,7 +24,7 @@ export const ProductCard = ({ product }) => {
   } = product;
 
   const productId = id || _id;
-  const mainImage = images && images.length > 0 ? images[0] : null;
+  const mainImage = getProductDisplayImage(product);
 
   const getConditionBadge = (cond) => {
     switch (cond) {
@@ -95,6 +96,9 @@ export const ProductCard = ({ product }) => {
               src={mainImage}
               alt={title}
               loading="lazy"
+              onError={(e) => {
+                e.currentTarget.src = getCategoryDefaultImage(category);
+              }}
               style={{
                 position: 'absolute',
                 top: 0,

@@ -81,6 +81,7 @@ async function seed() {
       category: 'Electronics',
       condition: 'Like New',
       seller: student._id,
+      images: ['https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=1200&q=80'],
       status: 'ACTIVE',
     },
     {
@@ -90,6 +91,7 @@ async function seed() {
       category: 'Textbooks',
       condition: 'Good',
       seller: student._id,
+      images: ['https://images.unsplash.com/photo-1497633762265-9d179a990aa6?auto=format&fit=crop&w=1200&q=80'],
       status: 'ACTIVE',
     },
     {
@@ -99,6 +101,7 @@ async function seed() {
       category: 'Furniture',
       condition: 'Good',
       seller: student._id,
+      images: ['https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=1200&q=80'],
       status: 'ACTIVE',
     },
   ]);

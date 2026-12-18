@@ -14,11 +14,12 @@ import {
   AlertTriangle,
 } from 'lucide-react';
 import productService from '../../services/product.service';
-import { Button } from '../../components/common/Button';
 import { Badge } from '../../components/common/Badge';
+import { Button } from '../../components/common/Button';
 import { Spinner } from '../../components/common/Spinner';
 import { EmptyState } from '../../components/common/EmptyState';
 import { ErrorState } from '../../components/common/ErrorState';
+import { getProductDisplayImage, getCategoryDefaultImage } from '../../utils';
 import { ConfirmDialog } from '../../components/common/ConfirmDialog';
 import { Alert } from '../../components/common/Alert';
 
@@ -243,7 +244,7 @@ export const MarketplaceMyListingsPage = () => {
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
           {products.map((product) => {
             const prodId = product.id || product._id;
-            const mainImg = product.images && product.images.length > 0 ? product.images[0] : null;
+            const mainImg = getProductDisplayImage(product);
             const isSold = product.status === 'SOLD';
             const isUpdating = statusUpdatingId === prodId;
 
@@ -283,15 +284,14 @@ export const MarketplaceMyListingsPage = () => {
                       justifyContent: 'center',
                     }}
                   >
-                    {mainImg ? (
-                      <img
-                        src={mainImg}
-                        alt={product.title}
-                        style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                      />
-                    ) : (
-                      <Package size={24} color="var(--text-muted)" />
-                    )}
+                    <img
+                      src={mainImg}
+                      alt={product.title}
+                      onError={(e) => {
+                        e.currentTarget.src = getCategoryDefaultImage(product.category);
+                      }}
+                      style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                    />
                   </div>
 
                   <div>
